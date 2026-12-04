@@ -21,6 +21,29 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
 
     List<Reservation> findByStatusOrderByCheckOutDateAsc(ReservationStatus status);
 
+    List<Reservation> findAllByOrderByCheckInDateDesc();
+
+    List<Reservation> findByStatusOrderByCheckInDateDesc(ReservationStatus status);
+
+    /** Resepsiyon "gelecekler" listesi: onaylı, giriş günü gelmiş (veya geçmiş) ama konaklaması henüz bitmemiş. */
+    @Query("""
+            SELECT r FROM Reservation r
+            WHERE r.status = com.hotel.backend.entity.ReservationStatus.CONFIRMED
+              AND r.checkInDate <= :date
+              AND r.checkOutDate > :date
+            ORDER BY r.checkInDate, r.id
+            """)
+    List<Reservation> findExpectedArrivals(@Param("date") LocalDate date);
+
+    /** Resepsiyon "çıkacaklar" listesi: otelde olup çıkış günü gelmiş (veya geçmiş) olanlar. */
+    @Query("""
+            SELECT r FROM Reservation r
+            WHERE r.status = com.hotel.backend.entity.ReservationStatus.CHECKED_IN
+              AND r.checkOutDate <= :date
+            ORDER BY r.checkOutDate, r.id
+            """)
+    List<Reservation> findExpectedDepartures(@Param("date") LocalDate date);
+
     /** Rezervasyon oluştururken son anda çakışma kontrolü (aynı odaya aynı anda iki istek gelirse). */
     @Query("""
             SELECT COUNT(res) > 0 FROM Reservation res

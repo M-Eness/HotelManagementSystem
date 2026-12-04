@@ -4,6 +4,7 @@ import com.hotel.backend.dto.room.RoomRequest;
 import com.hotel.backend.dto.room.RoomResponse;
 import com.hotel.backend.entity.Room;
 import com.hotel.backend.entity.RoomStatus;
+import com.hotel.backend.exception.BusinessException;
 import com.hotel.backend.exception.ConflictException;
 import com.hotel.backend.exception.ResourceNotFoundException;
 import com.hotel.backend.repository.ReservationRepository;
@@ -60,6 +61,14 @@ public class RoomService {
     @Transactional
     public RoomResponse updateStatus(Long id, RoomStatus status) {
         Room room = getEntity(id);
+        // OCCUPIED durumu sadece check-in / check-out ile değişir; elle değiştirilirse
+        // oda durumu ile rezervasyon durumu birbirini tutmaz hâle gelir.
+        if (status == RoomStatus.OCCUPIED) {
+            throw new BusinessException("Oda sadece check-in ile OCCUPIED yapılabilir.");
+        }
+        if (room.getStatus() == RoomStatus.OCCUPIED) {
+            throw new BusinessException("Oda " + room.getRoomNumber() + " dolu. Durumu değiştirmek için önce check-out yapın.");
+        }
         room.setStatus(status);
         return RoomResponse.from(room);
     }
