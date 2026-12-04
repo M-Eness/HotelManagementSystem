@@ -16,3 +16,10 @@ app.jwt.expiration-ms=86400000
 
 # React geliştirme sunucusunun adresi (CORS)
 app.cors.allowed-origins=http://localhost:5173
+
+# Frankfurter döviz kuru API'si (harici web servis)
+app.currency.base-url=https://api.frankfurter.dev/v1
+app.currency.base=TRY
+app.currency.targets=EUR,USD,GBP
+# Kurlar bu süre boyunca önbellekten verilir (Frankfurter kurları günde bir kez güncellenir)
+app.currency.cache-ttl=PT1H
