@@ -48,7 +48,8 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     @Query("""
             SELECT COUNT(res) > 0 FROM Reservation res
             WHERE res.room.id = :roomId
-              AND res.status <> com.hotel.backend.entity.ReservationStatus.CANCELLED
+              AND res.status NOT IN (com.hotel.backend.entity.ReservationStatus.CANCELLED,
+                                     com.hotel.backend.entity.ReservationStatus.CHECKED_OUT)
               AND res.checkInDate < :checkOut
               AND res.checkOutDate > :checkIn
             """)

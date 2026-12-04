@@ -35,7 +35,8 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
     /**
      * Verilen oda tipinde, [checkIn, checkOut) aralığında boş olan odalar.
      * İki aralık çakışır <=> mevcut.checkIn < yeni.checkOut VE mevcut.checkOut > yeni.checkIn
-     * İptal edilmiş rezervasyonlar ve bakımdaki odalar hesaba katılmaz.
+     * İptal edilmiş ve çıkışı yapılmış (CHECKED_OUT: misafir oteli terk etti, erken çıkmış olabilir)
+     * rezervasyonlar odayı artık meşgul etmez. Bakımdaki odalar listelenmez.
      */
     @Query("""
             SELECT r FROM Room r
@@ -43,7 +44,8 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
               AND r.status <> com.hotel.backend.entity.RoomStatus.MAINTENANCE
               AND r.id NOT IN (
                   SELECT res.room.id FROM Reservation res
-                  WHERE res.status <> com.hotel.backend.entity.ReservationStatus.CANCELLED
+                  WHERE res.status NOT IN (com.hotel.backend.entity.ReservationStatus.CANCELLED,
+                                           com.hotel.backend.entity.ReservationStatus.CHECKED_OUT)
                     AND res.checkInDate < :checkOut
                     AND res.checkOutDate > :checkIn
               )
