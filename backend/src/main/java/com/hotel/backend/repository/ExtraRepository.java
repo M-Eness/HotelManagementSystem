@@ -10,4 +10,8 @@ public interface ExtraRepository extends JpaRepository<Extra, Long> {
     List<Extra> findByActiveTrueOrderByNameAsc();
 
     boolean existsByName(String name);
+
+    boolean existsByNameAndIdNot(String name, Long id);
+
+    List<Extra> findAllByOrderByNameAsc();
 }
