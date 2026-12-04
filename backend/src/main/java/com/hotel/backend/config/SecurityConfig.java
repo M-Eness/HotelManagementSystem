@@ -16,6 +16,7 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.csrf.CsrfException;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -80,12 +81,32 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/reception/**").hasAnyRole("RECEPTIONIST", "ADMIN")
-                        .anyRequest().permitAll()   // React build dosyaları, statik içerik vb.
+                        .anyRequest().permitAll()   // login sayfası, CSS, React build dosyaları vb.
                 )
-                // Şimdilik Spring'in hazır login sayfası. Thymeleaf login sayfamızla değişecek.
-                .formLogin(Customizer.withDefaults())
-                .logout(Customizer.withDefaults());
+                // Kendi Thymeleaf login sayfamız (templates/login.html)
+                .formLogin(form -> form
+                        .loginPage("/login")                       // GET /login -> bizim sayfa
+                        .loginProcessingUrl("/login")              // POST /login -> Spring Security doğrular
+                        .usernameParameter("email")                // formdaki alan adı "username" değil "email"
+                        .defaultSuccessUrl("/reception/board", true)
+                        .failureUrl("/login?error")
+                        .permitAll())
+                .logout(logout -> logout
+                        .logoutUrl("/logout")                      // POST /logout (CSRF token'lı form ile)
+                        .logoutSuccessUrl("/login?logout")
+                        .permitAll())
+                // Erişim reddedilirse login sayfasına YÖNLENDİR (redirect).
+                // DİKKAT: accessDeniedPage() kullanılmadı; o, isteği "forward" eder ve istek POST /login olarak
+                // kalır. CSRF'siz bir giriş isteği reddedildiğinde forward edilen istekte giriş filtresi
+                // tekrar çalışıp kullanıcıyı içeri alıyordu (CSRF korumasını devre dışı bırakan bir açık).
+                // Redirect ile tarayıcı yeni bir GET isteği atar; kimlik bilgileri taşınmaz.
+                .exceptionHandling(ex -> ex.accessDeniedHandler((request, response, denied) -> {
+                    // CSRF hatası (ör. form çok uzun süre açık kaldı, token geçersiz) ile yetki hatasını ayır
+                    String reason = (denied instanceof CsrfException) ? "expired" : "denied";
+                    response.sendRedirect(request.getContextPath() + "/login?" + reason);
+                }));
         // Bu zincirde CSRF koruması AÇIK kalır: session cookie ile çalıştığı için gereklidir.
+        // Thymeleaf, th:action kullanılan formlara gizli _csrf alanını otomatik ekler.
         return http.build();
     }
 

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Pano 2 dakikada bir kendini yeniler (sunucu yeni HTML üretir) -->
+    <meta http-equiv="refresh" content="120">
+    <title>Günlük Resepsiyon Panosu · Otel Yönetim Sistemi</title>
+    <link rel="stylesheet" th:href="@{/css/ssr.css}">
+</head>
+<body>
+<div class="page">
+
+    <!-- ============ Üst bilgi ============ -->
+    <header class="topbar">
+        <div>
+            <h1>Günlük Resepsiyon Panosu</h1>
+            <!-- th:text: elemanın içeriğini sunucudaki değerle değiştirir (HTML kaçışlı, XSS'e karşı güvenli) -->
+            <div class="date" th:text="${dateLabel}">4 Aralık 2026, Cuma</div>
+        </div>
+        <div class="actions">
+            <span class="user"><strong th:text="${userName}">Ad Soyad</strong> · <span th:text="${userRole}">Rol</span></span>
+            <a class="btn" th:href="@{/reception/board}">Yenile</a>
+            <button class="btn" type="button" onclick="window.print()">Yazdır</button>
+            <!-- Çıkış POST ile yapılır; th:action CSRF token'ını ekler -->
+            <form th:action="@{/logout}" method="post">
+                <button class="btn" type="submit">Çıkış</button>
+            </form>
+        </div>
+    </header>
+
+    <!-- ============ Özet kartları ============ -->
+    <section class="kpis">
+        <div class="kpi">
+            <div class="label">Doluluk</div>
+            <div class="value" th:text="${dashboard.occupancyPercent} + '%'">0%</div>
+            <!-- th:style ile genişliği sunucuda hesaplanan orana göre ayarla -->
+            <div class="bar"><span th:style="'width:' + ${dashboard.occupancyPercent} + '%'"></span></div>
+        </div>
+        <div class="kpi">
+            <div class="label">Beklenen giriş</div>
+            <!-- #lists.size: Thymeleaf'in yardımcı nesnelerinden biri -->
+            <div class="value" th:text="${#lists.size(dashboard.arrivals)}">0</div>
+            <div class="sub">bugün ve gecikmiş</div>
+        </div>
+        <div class="kpi">
+            <div class="label">Beklenen çıkış</div>
+            <div class="value" th:text="${#lists.size(dashboard.departures)}">0</div>
+            <div class="sub">bugün ve gecikmiş</div>
+        </div>
+        <div class="kpi">
+            <div class="label">Oteldeki misafir</div>
+            <div class="value" th:text="${#lists.size(dashboard.inHouse)}">0</div>
+            <div class="sub">
+                bakiye <span th:text="${#numbers.formatDecimal(inHouseTotal, 1, 'POINT', 2, 'COMMA')} + ' ₺'">0 ₺</span>
+            </div>
+        </div>
+        <!-- th:if: koşul yanlışsa eleman HİÇ üretilmez (Frankfurter'a ulaşılamadıysa kart gizlenir) -->
+        <div class="kpi" th:if="${tryPerEur != null}">
+            <div class="label">Euro kuru</div>
+            <div class="value" th:text="${#numbers.formatDecimal(tryPerEur, 1, 'POINT', 2, 'COMMA')} + ' ₺'">0 ₺</div>
+            <div class="sub">
+                Frankfurter · <span th:text="${#temporals.format(rates.date, 'dd.MM.yyyy')}">tarih</span>
+                <span th:if="${rates.stale}"> · son bilinen</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ Beklenen girişler ============ -->
+    <section class="panel">
+        <div class="panel-head">
+            <h2>Beklenen girişler</h2>
+            <span class="count" th:text="${#lists.size(dashboard.arrivals)} + ' rezervasyon'"></span>
+        </div>
+        <p class="empty" th:if="${#lists.isEmpty(dashboard.arrivals)}">Bugün beklenen giriş yok.</p>
+        <table th:unless="${#lists.isEmpty(dashboard.arrivals)}">
+            <thead>
+            <tr><th>Rez.</th><th>Misafir</th><th>Oda</th><th>Konaklama</th><th>Kişi</th><th class="num">Tutar</th></tr>
+            </thead>
+            <tbody>
+            <!-- th:each: listedeki her rezervasyon için bir <tr> üretir (Java'daki for-each gibi) -->
+            <tr th:each="r : ${dashboard.arrivals}">
+                <td th:text="'#' + ${r.id}">#1</td>
+                <td>
+                    <span th:text="${r.guestName}">Misafir</span>
+                    <span class="sub" th:text="${r.guestPhone ?: r.guestEmail}">iletişim</span>
+                </td>
+                <td>
+                    <span th:text="${r.roomNumber}">101</span>
+                    <span class="sub" th:text="${r.roomTypeName}">Tip</span>
+                </td>
+                <td>
+                    <span th:text="${#temporals.format(r.checkInDate, 'dd.MM')} + ' → ' + ${#temporals.format(r.checkOutDate, 'dd.MM')}">tarih</span>
+                    <span class="sub" th:text="${r.nights} + ' gece'">gece</span>
+                    <span class="chip chip-late" th:if="${r.checkInDate.isBefore(dashboard.date)}">Gecikmiş giriş</span>
+                </td>
+                <td th:text="${r.guestCount}">2</td>
+                <td class="num" th:text="${#numbers.formatDecimal(r.grandTotal, 1, 'POINT', 2, 'COMMA')} + ' ₺'">0 ₺</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- ============ Beklenen çıkışlar ============ -->
+    <section class="panel">
+        <div class="panel-head">
+            <h2>Beklenen çıkışlar</h2>
+            <span class="count" th:text="${#lists.size(dashboard.departures)} + ' rezervasyon'"></span>
+        </div>
+        <p class="empty" th:if="${#lists.isEmpty(dashboard.departures)}">Bugün beklenen çıkış yok.</p>
+        <table th:unless="${#lists.isEmpty(dashboard.departures)}">
+            <thead>
+            <tr><th>Rez.</th><th>Misafir</th><th>Oda</th><th>Çıkış</th><th>Ek hizmetler</th><th class="num">Ödenecek</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${dashboard.departures}">
+                <td th:text="'#' + ${r.id}">#1</td>
+                <td th:text="${r.guestName}">Misafir</td>
+                <td>
+                    <span th:text="${r.roomNumber}">101</span>
+                    <span class="sub" th:text="${r.roomTypeName}">Tip</span>
+                </td>
+                <td>
+                    <span th:text="${#temporals.format(r.checkOutDate, 'dd.MM.yyyy')}">tarih</span>
+                    <span class="chip chip-late" th:if="${r.checkOutDate.isBefore(dashboard.date)}">Gecikmiş</span>
+                </td>
+                <td>
+                    <span th:if="${#lists.isEmpty(r.extras)}" class="muted">—</span>
+                    <span class="sub" th:each="e : ${r.extras}" th:text="${e.quantity} + ' × ' + ${e.name}">hizmet</span>
+                </td>
+                <td class="num">
+                    <span th:text="${#numbers.formatDecimal(r.grandTotal, 1, 'POINT', 2, 'COMMA')} + ' ₺'">0 ₺</span>
+                    <!-- Frankfurter kuru ile euro karşılığı (BigDecimal.multiply şablonda çağrılıyor) -->
+                    <span class="sub" th:if="${eurRate != null}"
+                          th:text="'≈ ' + ${#numbers.formatDecimal(r.grandTotal.multiply(eurRate), 1, 'POINT', 2, 'COMMA')} + ' €'">€</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- ============ Oteldekiler ============ -->
+    <section class="panel">
+        <div class="panel-head">
+            <h2>Otelde konaklayanlar</h2>
+            <span class="count" th:text="${#lists.size(dashboard.inHouse)} + ' misafir'"></span>
+        </div>
+        <p class="empty" th:if="${#lists.isEmpty(dashboard.inHouse)}">Şu an otelde konaklayan misafir yok.</p>
+        <table th:unless="${#lists.isEmpty(dashboard.inHouse)}">
+            <thead>
+            <tr><th>Rez.</th><th>Misafir</th><th>Oda</th><th>Giriş</th><th>Çıkış tarihi</th><th class="num">Güncel bakiye</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${dashboard.inHouse}">
+                <td th:text="'#' + ${r.id}">#1</td>
+                <td>
+                    <span th:text="${r.guestName}">Misafir</span>
+                    <span class="sub" th:text="${r.guestCount} + ' kişi'">kişi</span>
+                </td>
+                <td>
+                    <span th:text="${r.roomNumber}">101</span>
+                    <span class="sub" th:text="${r.roomTypeName}">Tip</span>
+                </td>
+                <td th:text="${r.checkedInAt != null} ? ${#temporals.format(r.checkedInAt, 'dd.MM HH:mm')} : '—'">giriş</td>
+                <td th:text="${#temporals.format(r.checkOutDate, 'dd.MM.yyyy')}">çıkış</td>
+                <td class="num" th:text="${#numbers.formatDecimal(r.grandTotal, 1, 'POINT', 2, 'COMMA')} + ' ₺'">0 ₺</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- ============ Oda durumu ============ -->
+    <section class="panel">
+        <div class="panel-head">
+            <h2>Oda durumu</h2>
+            <div class="legend">
+                <!-- Map üzerinde dolaşma: e.key = RoomStatus, e.value = adet -->
+                <span th:each="e : ${dashboard.roomStatusCounts}"
+                      th:class="'chip chip-' + ${e.key}"
+                      th:text="${e.key.label} + ': ' + ${e.value}">Müsait: 0</span>
+            </div>
+        </div>
+        <div class="rooms">
+            <div class="room" th:each="room : ${rooms}">
+                <div class="no" th:text="${room.roomNumber}">101</div>
+                <div class="type" th:text="${room.roomTypeName} + ' · ' + ${room.floor} + '. kat'">Tip</div>
+                <!-- th:classappend: mevcut class'a durumu ekler -> "chip chip-OCCUPIED" -->
+                <span class="chip" th:classappend="'chip-' + ${room.status}" th:text="${room.status.label}">Müsait</span>
+            </div>
+        </div>
+    </section>
+
+    <p class="foot">
+        Bu sayfa sunucu tarafında Thymeleaf ile oluşturuldu ·
+        <span th:text="${#temporals.format(generatedAt, 'dd.MM.yyyy HH:mm:ss')}">zaman</span>
+    </p>
+</div>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<!-- xmlns:th -> IDE'nin th:* özniteliklerini tanıması için Thymeleaf ad alanı -->
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Personel Girişi · Otel Yönetim Sistemi</title>
+    <!-- @{...}: uygulamanın kök adresine göre doğru URL'yi üretir -->
+    <link rel="stylesheet" th:href="@{/css/ssr.css}">
+</head>
+<body>
+<main class="login-wrap">
+    <div class="login-card">
+        <div class="brand">Otel Yönetim Sistemi</div>
+        <h1>Personel girişi</h1>
+
+        <!-- ${param.error}: URL'de ?error varsa (SecurityConfig: failureUrl("/login?error")) -->
+        <div class="alert alert-error" th:if="${param.error}">E-posta veya şifre hatalı.</div>
+        <div class="alert alert-warn" th:if="${param.denied}">
+            Bu sayfa yalnızca resepsiyon ve yönetici hesaplarına açıktır. Personel hesabıyla giriş yapın.
+        </div>
+        <div class="alert alert-warn" th:if="${param.expired}">Oturumunuzun süresi doldu. Lütfen tekrar giriş yapın.</div>
+        <div class="alert alert-info" th:if="${param.logout}">Çıkış yaptınız.</div>
+
+        <!--/*
+            th:action -> form adresini üretir VE gizli "_csrf" alanını (CSRF token) forma otomatik ekler.
+            POST /login isteğini bizim controller'ımız değil, Spring Security karşılar.
+            Bu yorum Thymeleaf'in "parser-level comment" sözdizimiyle yazıldı:
+            sunucu tarafında silinir, tarayıcıya gitmez. Normal HTML yorumları ise sayfa kaynağında görünür.
+        */-->
+        <form th:action="@{/login}" method="post">
+            <div class="field">
+                <label for="email">E-posta</label>
+                <input id="email" name="email" type="email" autocomplete="username" required autofocus>
+            </div>
+            <div class="field">
+                <label for="password">Şifre</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Giriş yap</button>
+        </form>
+
+        <p class="login-foot">Günlük resepsiyon panosuna erişim · Sunucu tarafında oluşturulan sayfa</p>
+    </div>
+</main>
+</body>
+</html>
