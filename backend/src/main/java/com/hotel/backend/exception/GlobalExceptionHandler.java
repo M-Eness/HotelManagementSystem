@@ -4,11 +4,14 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -55,6 +58,26 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiError> handleUnreadable(HttpMessageNotReadableException ex, HttpServletRequest req) {
         return build(HttpStatus.BAD_REQUEST, "İstek gövdesi okunamadı. JSON formatını kontrol edin.", req);
+    }
+
+    /** Zorunlu URL parametresi eksik (ör. ?checkIn= gönderilmemiş). */
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ApiError> handleMissingParam(MissingServletRequestParameterException ex, HttpServletRequest req) {
+        return build(HttpStatus.BAD_REQUEST, "Eksik parametre: " + ex.getParameterName(), req);
+    }
+
+    /** Parametre yanlış tipte (ör. /rooms/abc veya checkIn=31-12-2026). */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiError> handleTypeMismatch(MethodArgumentTypeMismatchException ex, HttpServletRequest req) {
+        return build(HttpStatus.BAD_REQUEST, "Geçersiz değer: " + ex.getName()
+                + (ex.getName().toLowerCase().contains("check") ? " (beklenen format: YYYY-AA-GG)" : ""), req);
+    }
+
+    /** Servisteki kontrollerden kaçan veritabanı kısıt ihlalleri (unique, foreign key) için son güvenlik ağı. */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiError> handleDataIntegrity(DataIntegrityViolationException ex, HttpServletRequest req) {
+        log.warn("Veri bütünlüğü ihlali: {}", ex.getMostSpecificCause().getMessage());
+        return build(HttpStatus.CONFLICT, "İşlem veritabanı kısıtlarını ihlal ediyor (kayıt kullanımda veya tekrar ediyor).", req);
     }
 
     @ExceptionHandler({BadCredentialsException.class, DisabledException.class})

@@ -9,6 +9,11 @@ public interface RoomTypeRepository extends JpaRepository<RoomType, Long> {
 
     boolean existsByName(String name);
 
+    /** Güncellemede: "bu ad, kendisi hariç başka bir kayıtta var mı?" */
+    boolean existsByNameAndIdNot(String name, Long id);
+
+    List<RoomType> findAllByOrderByPricePerNightAsc();
+
     /** Belirtilen kişi sayısını karşılayabilen oda tipleri. */
     List<RoomType> findByCapacityGreaterThanEqualOrderByPricePerNightAsc(Integer guestCount);
 }

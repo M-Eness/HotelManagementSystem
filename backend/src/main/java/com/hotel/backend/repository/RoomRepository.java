@@ -12,6 +12,10 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
 
     boolean existsByRoomNumber(String roomNumber);
 
+    boolean existsByRoomNumberAndIdNot(String roomNumber, Long id);
+
+    List<Room> findAllByOrderByRoomNumberAsc();
+
     List<Room> findByRoomTypeIdOrderByRoomNumberAsc(Long roomTypeId);
 
     long countByRoomTypeId(Long roomTypeId);
