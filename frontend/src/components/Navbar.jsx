@@ -1,0 +1,71 @@
+import { useState } from 'react'
+import { Link, NavLink } from 'react-router'
+import { useAuth } from '../context/AuthContext'
+import { ROLE_LABELS } from '../utils/roles'
+
+/** Üst menü. Gösterilen bağlantılar giriş durumuna ve role göre değişir. */
+export default function Navbar() {
+  const { user, isAuthenticated, logout } = useAuth()
+  const [menuOpen, setMenuOpen] = useState(false)   // mobilde menü açık mı?
+
+  // NavLink, aktif sayfadaysa "active" sınıfını kendisi ekler
+  const linkClass = ({ isActive }) => 'nav-link' + (isActive ? ' active' : '')
+  const close = () => setMenuOpen(false)
+
+  return (
+    <header className="navbar">
+      <div className="container navbar-inner">
+        <Link to="/" className="brand" onClick={close}>
+          <span className="brand-mark" aria-hidden="true">H</span>
+          Otel Rezervasyon
+        </Link>
+
+        <button
+          type="button"
+          className="menu-toggle"
+          aria-label="Menüyü aç/kapat"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          ☰
+        </button>
+
+        <nav className={'nav-links' + (menuOpen ? ' open' : '')}>
+          <NavLink to="/" end className={linkClass} onClick={close}>
+            Ana sayfa
+          </NavLink>
+
+          {/* Koşullu render: && sağdaki JSX'i sadece koşul doğruysa çizer */}
+          {isAuthenticated && (
+            <NavLink to="/hesabim" className={linkClass} onClick={close}>
+              Hesabım
+            </NavLink>
+          )}
+
+          <div className="nav-auth">
+            {isAuthenticated ? (
+              <>
+                <span className="nav-user">
+                  {user.fullName}
+                  <small>{ROLE_LABELS[user.role]}</small>
+                </span>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => { close(); logout() }}>
+                  Çıkış
+                </button>
+              </>
+            ) : (
+              <>
+                <NavLink to="/login" className={linkClass} onClick={close}>
+                  Giriş yap
+                </NavLink>
+                <Link to="/register" className="btn btn-primary btn-sm" onClick={close}>
+                  Kayıt ol
+                </Link>
+              </>
+            )}
+          </div>
+        </nav>
+      </div>
+    </header>
+  )
+}
