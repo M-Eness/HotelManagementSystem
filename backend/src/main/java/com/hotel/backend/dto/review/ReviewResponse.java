@@ -14,6 +14,7 @@ public record ReviewResponse(
         Integer rating,
         String comment,
         LocalDateTime createdAt,
+        LocalDateTime editedAt,
         String guestDisplayName,
         Long reservationId,
         Long roomTypeId,
@@ -23,7 +24,7 @@ public record ReviewResponse(
     public static ReviewResponse from(Review review) {
         var reservation = review.getReservation();
         var type = reservation.getRoom().getRoomType();
-        return new ReviewResponse(review.getId(), review.getRating(), review.getComment(), review.getCreatedAt(),
+        return new ReviewResponse(review.getId(), review.getRating(), review.getComment(), review.getCreatedAt(), review.getEditedAt(),
                 shortName(reservation.getUser().getFullName()), reservation.getId(),
                 type.getId(), type.getName(), reservation.getCheckInDate());
     }

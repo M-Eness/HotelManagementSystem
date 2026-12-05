@@ -6,10 +6,13 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface ReviewRepository extends JpaRepository<Review, Long> {
 
     boolean existsByReservationId(Long reservationId);
+
+    Optional<Review> findByReservationId(Long reservationId);
 
     /** Bir oda tipine ait yorumlar: review -> reservation -> room -> roomType üzerinden. */
     List<Review> findByReservationRoomRoomTypeIdOrderByCreatedAtDesc(Long roomTypeId);

@@ -39,6 +39,10 @@ public class Review {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    /** Misafir yorumunu düzenlediyse son düzenleme zamanı; hiç düzenlenmediyse null. */
+    @Column(name = "edited_at")
+    private LocalDateTime editedAt;
+
     public Review(Reservation reservation, Integer rating, String comment) {
         this.reservation = reservation;
         this.rating = rating;

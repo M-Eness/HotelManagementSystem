@@ -15,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 /** Misafir yorumları: yazma (konaklama sonrası), oda tipine göre listeleme, admin moderasyonu. */
@@ -50,6 +51,24 @@ public class ReviewService {
         Review review = reviewRepository.save(new Review(reservation, request.rating(), comment));
         reviewRepository.flush();   // createdAt'in dolması için INSERT'i hemen çalıştır
         return ReviewResponse.from(review);
+    }
+
+    /**
+     * Misafirin kendi yorumunu düzenlemesi. Kurallar:
+     *  - Sadece rezervasyonun (dolayısıyla yorumun) sahibi düzenleyebilir; başkasınınki için 404 (varlığı sızdırılmaz)
+     *  - Düzenleme zamanı kaydedilir; herkese açık listede "düzenlendi" olarak görünür (şeffaflık)
+     */
+    @Transactional
+    public ReviewResponse update(Long reservationId, UserPrincipal principal, ReviewRequest request) {
+        Review review = reviewRepository.findByReservationId(reservationId)
+                .filter(r -> r.getReservation().getUser().getId().equals(principal.getId()))
+                .orElseThrow(() -> new ResourceNotFoundException("Bu konaklamaya ait yorumunuz bulunamadı."));
+
+        String comment = request.comment() == null || request.comment().isBlank() ? null : request.comment().trim();
+        review.setRating(request.rating());
+        review.setComment(comment);
+        review.setEditedAt(LocalDateTime.now());
+        return ReviewResponse.from(review);   // dirty checking ile UPDATE
     }
 
     /** Herkese açık: bir oda tipinin yorumları (en yeni önce). */

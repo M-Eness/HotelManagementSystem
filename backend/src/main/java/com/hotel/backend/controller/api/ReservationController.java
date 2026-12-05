@@ -60,4 +60,11 @@ public class ReservationController {
                                  @Valid @RequestBody ReviewRequest request) {
         return reviewService.create(id, principal, request);
     }
+
+    /** PUT /api/reservations/{id}/review  {"rating": 4, "comment": "..."}  -> kendi yorumunu düzenler */
+    @PutMapping("/{id}/review")
+    public ReviewResponse updateReview(@PathVariable Long id, @AuthenticationPrincipal UserPrincipal principal,
+                                       @Valid @RequestBody ReviewRequest request) {
+        return reviewService.update(id, principal, request);
+    }
 }
