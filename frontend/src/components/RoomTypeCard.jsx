@@ -1,34 +1,40 @@
 import { Link } from 'react-router'
+import Carousel from './Carousel'
 import Price from './Price'
 
 /**
- * Oda tipi kartı. availability verilirse (arama sonucu) boş oda sayısı, toplam fiyat
- * ve "Rezervasyon yap" butonu gösterilir; verilmezse gecelik fiyat ve detay bağlantısı.
+ * Oda tipi kartı: görsel kaydırıcı, kısa bilgiler ve fiyat.
+ * availability verilirse (arama sonucu) boş oda sayısı, toplam fiyat ve "Rezervasyon yap" butonu da gösterilir.
  */
 export default function RoomTypeCard({ roomType, availability, bookingLink }) {
   const rt = roomType
   const soldOut = availability && availability.availableRooms === 0
+  const images = rt.gallery?.length ? rt.gallery : rt.imageUrl ? [rt.imageUrl] : []
 
   return (
     <article className={'room-card' + (soldOut ? ' sold-out' : '')}>
-      <Link to={`/odalar/${rt.id}`} className="room-card-image">
-        {rt.imageUrl ? (
-          <img src={rt.imageUrl} alt={rt.name} loading="lazy" />
-        ) : (
-          <div className="room-card-placeholder" aria-hidden="true">🏨</div>
-        )}
-      </Link>
+      <Carousel images={images} alt={rt.name} to={`/odalar/${rt.id}`} />
       <div className="room-card-body">
         <div className="room-card-title">
           <h3><Link to={`/odalar/${rt.id}`}>{rt.name}</Link></h3>
           {rt.averageRating != null && <span className="rating">★ {rt.averageRating.toFixed(1)}</span>}
         </div>
+        <div className="room-card-facts">
+          {rt.sizeSqm && <span>{rt.sizeSqm} m²</span>}
+          <span>{rt.capacity} kişi</span>
+          {rt.viewType && <span>{rt.viewType.split(',')[0]}</span>}
+        </div>
         <p className="muted">{rt.description}</p>
 
-        <div className="room-card-meta">
-          <span>En fazla {rt.capacity} kişi</span>
-          <span><Price amount={rt.pricePerNight} /> <small>/ gece</small></span>
-        </div>
+        {!availability && (
+          <div className="room-card-meta">
+            <div>
+              <span className="from">Gecelik</span>
+              <Price amount={rt.pricePerNight} /> <small>/ gece</small>
+            </div>
+            <Link to={`/odalar/${rt.id}`} className="link-arrow">Keşfedin</Link>
+          </div>
+        )}
 
         {availability && (
           <div className="room-card-booking">
@@ -41,7 +47,7 @@ export default function RoomTypeCard({ roomType, availability, bookingLink }) {
                   <Price amount={availability.totalPrice} showOriginal className="total" />
                   <div className="left">
                     {availability.availableRooms <= 2
-                      ? `Son ${availability.availableRooms} oda!`
+                      ? `Son ${availability.availableRooms} oda`
                       : `${availability.availableRooms} oda müsait`}
                   </div>
                 </div>

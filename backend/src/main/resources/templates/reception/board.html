@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <!-- Pano 2 dakikada bir kendini yeniler (sunucu yeni HTML üretir) -->
     <meta http-equiv="refresh" content="120">
-    <title>Günlük Resepsiyon Panosu · Otel Yönetim Sistemi</title>
+    <title>Günlük Resepsiyon Panosu · Lazuli Bosphorus</title>
     <link rel="stylesheet" th:href="@{/css/ssr.css}">
 </head>
 <body>
@@ -14,6 +14,7 @@
     <!-- ============ Üst bilgi ============ -->
     <header class="topbar">
         <div>
+            <div class="brand-line">Lazuli Bosphorus · İstanbul</div>
             <h1>Günlük Resepsiyon Panosu</h1>
             <!-- th:text: elemanın içeriğini sunucudaki değerle değiştirir (HTML kaçışlı, XSS'e karşı güvenli) -->
             <div class="date" th:text="${dateLabel}">4 Aralık 2026, Cuma</div>
@@ -191,7 +192,7 @@
     </section>
 
     <p class="foot">
-        Bu sayfa sunucu tarafında Thymeleaf ile oluşturuldu ·
+        Lazuli Bosphorus · Bu sayfa sunucu tarafında Thymeleaf ile oluşturuldu ·
         <span th:text="${#temporals.format(generatedAt, 'dd.MM.yyyy HH:mm:ss')}">zaman</span>
     </p>
 </div>

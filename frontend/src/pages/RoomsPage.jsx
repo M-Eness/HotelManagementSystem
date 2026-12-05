@@ -6,6 +6,7 @@ import Alert from '../components/Alert'
 import RoomTypeCard from '../components/RoomTypeCard'
 import SearchForm from '../components/SearchForm'
 import Spinner from '../components/Spinner'
+import { HOTEL } from '../config/hotel'
 import { bookingUrl } from '../utils/dates'
 import { formatDate } from '../utils/format'
 
@@ -51,12 +52,16 @@ export default function RoomsPage() {
   const availableCount = hasSearch ? items.filter((a) => a.availableRooms > 0).length : items.length
 
   return (
-    <div className="container page">
-      <div className="section-head">
-        <h1>Odalar</h1>
-        <p className="muted">Tarihlerinizi seçin, size uygun ve müsait odaları görün.</p>
+    <>
+    <section className="page-banner">
+      <img src={HOTEL.heroImage} alt="" />
+      <div className="container">
+        <p className="eyebrow">{HOTEL.fullNameUpper}</p>
+        <h1>Odalar ve Süitler</h1>
+        <p>Tarihlerinizi seçin; size uygun odaları, anlık müsaitliği ve toplam fiyatı görün.</p>
       </div>
-
+    </section>
+    <div className="container page">
       {/* key: arama değişince formu sıfırlayıp URL'deki değerlerle yeniden başlat */}
       <SearchForm key={searchParams.toString()} initial={search} onSearch={handleSearch} />
 
@@ -85,5 +90,6 @@ export default function RoomsPage() {
         </div>
       )}
     </div>
+    </>
   )
 }

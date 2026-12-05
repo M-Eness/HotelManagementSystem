@@ -68,6 +68,8 @@ export function getErrorMessage(error, fallback = 'Beklenmeyen bir hata oluştu.
   if (error?.response?.data?.message) return error.response.data.message
   if (error?.code === 'ECONNABORTED') return 'Sunucu zamanında yanıt vermedi. Lütfen tekrar deneyin.'
   if (!error?.response) return 'Sunucuya ulaşılamıyor. İnternet bağlantınızı kontrol edin.'
+  // 502/503/504: sunucu kapalı veya geçici olarak yanıt vermiyor (ör. geliştirmede backend çalışmıyor)
+  if ([502, 503, 504].includes(error.response.status)) return 'Sunucuya şu an ulaşılamıyor. Lütfen biraz sonra tekrar deneyin.'
   return fallback
 }
 

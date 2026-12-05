@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, NavLink } from 'react-router'
 import { useAuth } from '../context/AuthContext'
 import { ROLE_LABELS, isStaff } from '../utils/roles'
+import { HOTEL } from '../config/hotel'
 import CurrencySelector from './CurrencySelector'
 
 /** Üst menü. Gösterilen bağlantılar giriş durumuna ve role göre değişir. */
@@ -16,9 +17,12 @@ export default function Navbar() {
   return (
     <header className="navbar">
       <div className="container navbar-inner">
-        <Link to="/" className="brand" onClick={close}>
-          <span className="brand-mark" aria-hidden="true">H</span>
-          Otel Rezervasyon
+        <Link to="/" className="brand" onClick={close} aria-label={`${HOTEL.fullName} ana sayfa`}>
+          <span className="brand-mark" aria-hidden="true">{HOTEL.name[0]}</span>
+          <span className="brand-text">
+            <span className="brand-name">{HOTEL.name.toUpperCase()}</span>
+            <span className="brand-sub">{HOTEL.tagline}</span>
+          </span>
         </Link>
 
         <button
@@ -33,11 +37,11 @@ export default function Navbar() {
 
         <nav className={'nav-links' + (menuOpen ? ' open' : '')}>
           <NavLink to="/" end className={linkClass} onClick={close}>
-            Ana sayfa
+            Otel
           </NavLink>
 
           <NavLink to="/odalar" className={linkClass} onClick={close}>
-            Odalar
+            Odalar ve Süitler
           </NavLink>
 
           {/* Koşullu render: && sağdaki JSX'i sadece koşul doğruysa çizer */}
@@ -81,8 +85,8 @@ export default function Navbar() {
                 <NavLink to="/giris" className={linkClass} onClick={close}>
                   Giriş yap
                 </NavLink>
-                <Link to="/kayit" className="btn btn-primary btn-sm" onClick={close}>
-                  Kayıt ol
+                <Link to="/odalar" className="btn btn-primary btn-sm" onClick={close}>
+                  Rezervasyon yap
                 </Link>
               </>
             )}
