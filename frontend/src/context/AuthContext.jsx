@@ -74,6 +74,13 @@ export function AuthProvider({ children }) {
     return res.user
   }, [])
 
+  /** Profil güncellenince (ad, telefon) Navbar vb. her yerde yeni bilgilerin görünmesi için */
+  const updateUser = useCallback((updated) => {
+    const saved = authStorage.load()
+    if (saved?.token) authStorage.save(saved.token, updated)
+    setUser(updated)
+  }, [])
+
   const logout = useCallback(() => {
     clearSession()
     navigate('/', { replace: true })
@@ -91,8 +98,9 @@ export function AuthProvider({ children }) {
       login,
       register,
       logout,
+      updateUser,
     }),
-    [user, initializing, login, register, logout],
+    [user, initializing, login, register, logout, updateUser],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

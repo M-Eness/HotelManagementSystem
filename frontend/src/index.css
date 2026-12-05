@@ -67,15 +67,15 @@ p { margin: 0 0 12px; }
   display: grid; place-items: center; font-weight: 700;
 }
 .nav-links { display: flex; align-items: center; gap: 4px; flex: 1; justify-content: flex-end; }
-.nav-link { padding: 8px 12px; border-radius: 8px; color: var(--muted); text-decoration: none; font-weight: 500; }
+.nav-link { padding: 8px 12px; border-radius: 8px; color: var(--muted); text-decoration: none; font-weight: 500; white-space: nowrap; }
 .nav-link:hover { color: var(--text); background: var(--bg); }
 .nav-link.active { color: var(--brand); background: var(--brand-soft); }
 .nav-auth { display: flex; align-items: center; gap: 10px; margin-left: 12px; padding-left: 12px; border-left: 1px solid var(--border); }
-.nav-user { display: flex; flex-direction: column; font-size: 14px; font-weight: 500; line-height: 1.2; text-align: right; }
+.nav-user { display: flex; flex-direction: column; font-size: 14px; font-weight: 500; line-height: 1.2; text-align: right; white-space: nowrap; max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
 .nav-user small { color: var(--muted); font-weight: 400; }
 .menu-toggle { display: none; background: none; border: 1px solid var(--border); border-radius: 8px; font-size: 18px; padding: 4px 10px; cursor: pointer; }
 
-@media (max-width: 760px) {
+@media (max-width: 1000px) {
   .menu-toggle { display: block; }
   .nav-links {
     display: none; position: absolute; top: 64px; left: 0; right: 0; background: var(--surface);
@@ -360,3 +360,8 @@ p { margin: 0 0 12px; }
   .modal { box-shadow: none; max-height: none; }
   .modal-actions, .icon-btn { display: none; }
 }
+
+/* Hesabım: düzenleme kartları */
+.form-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-top: 20px; }
+.form-card h2 { font-size: 17px; margin-bottom: 16px; }
+.details { grid-template-columns: 120px 1fr; }
