@@ -5,10 +5,16 @@ export const ROLE_LABELS = {
   ADMIN: 'Yönetici',
 }
 
-/** Giriş sonrası varsayılan sayfa. (Resepsiyon ve admin panelleri Adım 6c'de eklenecek.) */
+/** Giriş sonrası varsayılan sayfa: personel kendi paneline, misafir ana sayfaya */
 export function homePathFor(role) {
   switch (role) {
+    case 'ADMIN':
+      return '/yonetim'
+    case 'RECEPTIONIST':
+      return '/resepsiyon'
     default:
       return '/'
   }
 }
+
+export const isStaff = (user) => user?.role === 'RECEPTIONIST' || user?.role === 'ADMIN'

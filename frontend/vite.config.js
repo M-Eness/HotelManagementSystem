@@ -11,6 +11,12 @@ export default defineConfig({
     // CORS sorunu yaşanmaz ve yayında (React build'i Spring Boot içinde) da aynı göreli adresler çalışır.
     proxy: {
       '/api': 'http://localhost:8080',
+      // Thymeleaf sayfaları (personel girişi ve yazdırılabilir pano) da Spring Boot'tan gelir.
+      // Yayında hepsi aynı sunucuda olacağı için geliştirmede de aynı adreslerle çalışsın.
+      '/reception': 'http://localhost:8080',
+      '/login': 'http://localhost:8080',
+      '/logout': 'http://localhost:8080',
+      '/css': 'http://localhost:8080',
     },
   },
 })

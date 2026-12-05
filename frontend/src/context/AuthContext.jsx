@@ -55,7 +55,7 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     setUnauthorizedHandler(() => {
       clearSession()
-      navigate('/login', { replace: true, state: { expired: true } })
+      navigate('/giris', { replace: true, state: { expired: true } })
     })
     return () => setUnauthorizedHandler(null)
   }, [clearSession, navigate])

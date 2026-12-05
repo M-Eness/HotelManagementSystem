@@ -19,7 +19,7 @@ export default function ProtectedRoute({ roles }) {
 
   if (!user) {
     // Girişten sonra kullanıcıyı geldiği sayfaya geri götürmek için adresi state ile taşı
-    return <Navigate to="/login" replace state={{ from: location }} />
+    return <Navigate to="/giris" replace state={{ from: location }} />
   }
 
   if (roles && !roles.includes(user.role)) {

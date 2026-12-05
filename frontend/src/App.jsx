@@ -10,6 +10,8 @@ import ProfilePage from './pages/ProfilePage'
 import RegisterPage from './pages/RegisterPage'
 import RoomsPage from './pages/RoomsPage'
 import RoomTypeDetailPage from './pages/RoomTypeDetailPage'
+import AdminPage from './pages/admin/AdminPage'
+import ReceptionPage from './pages/reception/ReceptionPage'
 
 /**
  * Sayfa yönlendirmeleri (client-side routing): adres değişince sunucuya gidilmez,
@@ -21,8 +23,8 @@ export default function App() {
       {/* Layout içindeki tüm sayfalar ortak menüyü paylaşır */}
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
-        <Route path="login" element={<LoginPage />} />
-        <Route path="register" element={<RegisterPage />} />
+        <Route path="giris" element={<LoginPage />} />
+        <Route path="kayit" element={<RegisterPage />} />
         <Route path="odalar" element={<RoomsPage />} />
         {/* :id -> dinamik parametre, sayfada useParams() ile okunur */}
         <Route path="odalar/:id" element={<RoomTypeDetailPage />} />
@@ -32,6 +34,14 @@ export default function App() {
           <Route path="hesabim" element={<ProfilePage />} />
           <Route path="rezervasyon" element={<BookingPage />} />
           <Route path="rezervasyonlarim" element={<MyReservationsPage />} />
+        </Route>
+
+        {/* Personel: resepsiyon ve yönetici. roles verilen ProtectedRoute rolü de kontrol eder */}
+        <Route element={<ProtectedRoute roles={['RECEPTIONIST', 'ADMIN']} />}>
+          <Route path="resepsiyon" element={<ReceptionPage />} />
+        </Route>
+        <Route element={<ProtectedRoute roles={['ADMIN']} />}>
+          <Route path="yonetim" element={<AdminPage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

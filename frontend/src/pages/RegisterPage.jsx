@@ -77,7 +77,7 @@ export default function RegisterPage() {
         </form>
 
         <p className="auth-switch">
-          Zaten hesabınız var mı? <Link to="/login">Giriş yapın</Link>
+          Zaten hesabınız var mı? <Link to="/giris">Giriş yapın</Link>
         </p>
       </div>
     </div>

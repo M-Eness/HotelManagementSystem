@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router'
 import { useAuth } from '../context/AuthContext'
-import { ROLE_LABELS } from '../utils/roles'
+import { ROLE_LABELS, isStaff } from '../utils/roles'
 import CurrencySelector from './CurrencySelector'
 
 /** Üst menü. Gösterilen bağlantılar giriş durumuna ve role göre değişir. */
@@ -41,15 +41,26 @@ export default function Navbar() {
           </NavLink>
 
           {/* Koşullu render: && sağdaki JSX'i sadece koşul doğruysa çizer */}
+          {isAuthenticated && !isStaff(user) && (
+            <NavLink to="/rezervasyonlarim" className={linkClass} onClick={close}>
+              Rezervasyonlarım
+            </NavLink>
+          )}
+          {/* Menü role göre değişir. Asıl yetki kontrolü yine backend'dedir. */}
+          {isStaff(user) && (
+            <NavLink to="/resepsiyon" className={linkClass} onClick={close}>
+              Resepsiyon
+            </NavLink>
+          )}
+          {user?.role === 'ADMIN' && (
+            <NavLink to="/yonetim" className={linkClass} onClick={close}>
+              Yönetim
+            </NavLink>
+          )}
           {isAuthenticated && (
-            <>
-              <NavLink to="/rezervasyonlarim" className={linkClass} onClick={close}>
-                Rezervasyonlarım
-              </NavLink>
-              <NavLink to="/hesabim" className={linkClass} onClick={close}>
-                Hesabım
-              </NavLink>
-            </>
+            <NavLink to="/hesabim" className={linkClass} onClick={close}>
+              Hesabım
+            </NavLink>
           )}
 
           <CurrencySelector />
@@ -67,10 +78,10 @@ export default function Navbar() {
               </>
             ) : (
               <>
-                <NavLink to="/login" className={linkClass} onClick={close}>
+                <NavLink to="/giris" className={linkClass} onClick={close}>
                   Giriş yap
                 </NavLink>
-                <Link to="/register" className="btn btn-primary btn-sm" onClick={close}>
+                <Link to="/kayit" className="btn btn-primary btn-sm" onClick={close}>
                   Kayıt ol
                 </Link>
               </>

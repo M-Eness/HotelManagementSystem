@@ -64,7 +64,7 @@ export default function LoginPage() {
         </form>
 
         <p className="auth-switch">
-          Hesabınız yok mu? <Link to="/register">Kayıt olun</Link>
+          Hesabınız yok mu? <Link to="/kayit">Kayıt olun</Link>
         </p>
       </div>
     </div>

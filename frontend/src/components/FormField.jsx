@@ -12,3 +12,14 @@ export default function FormField({ label, name, error, hint, ...inputProps }) {
     </div>
   )
 }
+
+/** select / textarea gibi farklı kontroller için etiket + hata sarmalayıcısı */
+export function Field({ label, htmlFor, error, hint, children }) {
+  return (
+    <div className={'field' + (error ? ' has-error' : '')}>
+      <label htmlFor={htmlFor}>{label}</label>
+      {children}
+      {error ? <span className="field-error">{error}</span> : hint && <span className="field-hint">{hint}</span>}
+    </div>
+  )
+}
