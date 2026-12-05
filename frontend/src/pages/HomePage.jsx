@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
-import client, { getErrorMessage } from '../api/client'
+import { useNavigate } from 'react-router'
+import { getErrorMessage } from '../api/client'
+import { getRoomTypes } from '../api/roomsApi'
 import Alert from '../components/Alert'
+import RoomTypeCard from '../components/RoomTypeCard'
+import SearchForm from '../components/SearchForm'
 import Spinner from '../components/Spinner'
 import { useAuth } from '../context/AuthContext'
-import { formatTRY } from '../utils/format'
 
 export default function HomePage() {
   const { user } = useAuth()
+  const navigate = useNavigate()
   const [roomTypes, setRoomTypes] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -15,15 +18,18 @@ export default function HomePage() {
   // Sayfa açılınca oda tiplerini API'den çek (GET /api/room-types, herkese açık)
   useEffect(() => {
     let cancelled = false
-    client
-      .get('/room-types')
-      .then(({ data }) => !cancelled && setRoomTypes(data))
+    getRoomTypes()
+      .then((data) => !cancelled && setRoomTypes(data))
       .catch((err) => !cancelled && setError(getErrorMessage(err)))
       .finally(() => !cancelled && setLoading(false))
     return () => {
       cancelled = true
     }
   }, [])
+
+  // Arama -> odalar sayfasına parametrelerle git
+  const handleSearch = ({ checkIn, checkOut, guests }) =>
+    navigate(`/odalar?checkIn=${checkIn}&checkOut=${checkOut}&guests=${guests}`)
 
   return (
     <>
@@ -35,19 +41,16 @@ export default function HomePage() {
             Oda tiplerini inceleyin, tarihlerinize göre müsaitliği anında görün ve rezervasyonunuzu oluşturun.
             Fiyatları dilediğiniz para biriminde görüntüleyin.
           </p>
-          {!user && (
-            <div className="hero-actions">
-              <Link to="/register" className="btn btn-primary">Hesap oluştur</Link>
-              <Link to="/login" className="btn btn-light">Giriş yap</Link>
-            </div>
-          )}
+          <div className="hero-search">
+            <SearchForm onSearch={handleSearch} />
+          </div>
         </div>
       </section>
 
       <section className="container page">
         <div className="section-head">
           <h2>Oda tiplerimiz</h2>
-          <p className="muted">Tüm fiyatlar gecelik ve KDV dahildir.</p>
+          <p className="muted">Fiyatlar gecelik ve KDV dahildir.</p>
         </div>
 
         {loading && <Spinner label="Odalar yükleniyor..." />}
@@ -56,24 +59,7 @@ export default function HomePage() {
         {/* Listeyi JSX'e çevirme: map ile her oda tipi için bir kart; key React'in öğeleri ayırt etmesi için şart */}
         <div className="card-grid">
           {roomTypes.map((rt) => (
-            <article key={rt.id} className="room-card">
-              {rt.imageUrl ? (
-                <img src={rt.imageUrl} alt={rt.name} loading="lazy" />
-              ) : (
-                <div className="room-card-placeholder" aria-hidden="true">🏨</div>
-              )}
-              <div className="room-card-body">
-                <div className="room-card-title">
-                  <h3>{rt.name}</h3>
-                  {rt.averageRating != null && <span className="rating">★ {rt.averageRating.toFixed(1)}</span>}
-                </div>
-                <p className="muted">{rt.description}</p>
-                <div className="room-card-meta">
-                  <span>En fazla {rt.capacity} kişi</span>
-                  <strong>{formatTRY(rt.pricePerNight)} <small>/ gece</small></strong>
-                </div>
-              </div>
-            </article>
+            <RoomTypeCard key={rt.id} roomType={rt} />
           ))}
         </div>
       </section>

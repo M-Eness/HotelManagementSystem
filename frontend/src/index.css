@@ -148,3 +148,114 @@ p { margin: 0 0 12px; }
 
 /* ---------- Alt bilgi ---------- */
 .footer { border-top: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 13px; padding: 20px 0; }
+
+/* ==========================================================
+   Adım 6b — misafir ekranları
+   ========================================================== */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.small { font-size: 13px; }
+.back-link { display: inline-block; margin-bottom: 16px; text-decoration: none; font-size: 14px; }
+
+/* Para birimi seçici */
+.currency-select select {
+  font: inherit; font-size: 14px; font-weight: 500; padding: 6px 8px; margin-left: 4px;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); cursor: pointer;
+}
+.currency-select select:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Fiyat */
+.price { font-weight: 600; white-space: nowrap; }
+.price-original { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+
+/* Arama formu */
+.search-form {
+  display: grid; grid-template-columns: 1fr 1fr 110px auto; gap: 12px; align-items: end;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+  box-shadow: var(--shadow); margin-bottom: 24px;
+}
+.search-form .field { margin: 0; }
+.search-form .btn { height: 43px; }
+.search-form.compact { grid-template-columns: 1fr 1fr; box-shadow: none; padding: 0; border: none; }
+.search-form.compact .field-guests, .search-form.compact .btn { grid-column: span 1; }
+.search-form.compact .btn { grid-column: 1 / -1; }
+.search-error { grid-column: 1 / -1; margin: 0; color: var(--danger); font-size: 14px; }
+.hero-search { margin-top: 28px; color: var(--text); }
+.hero-search .search-form { margin-bottom: 0; }
+@media (max-width: 760px) {
+  .search-form { grid-template-columns: 1fr 1fr; }
+  .search-form .btn { grid-column: 1 / -1; }
+}
+.result-summary { margin: -8px 0 20px; color: var(--muted); }
+.result-summary strong { color: var(--text); }
+
+/* Oda kartı ekleri */
+.room-card-image { display: block; }
+.room-card h3 a { color: var(--text); text-decoration: none; }
+.room-card h3 a:hover { color: var(--brand); }
+.room-card-meta .price { color: var(--text); }
+.room-card-booking {
+  display: flex; justify-content: space-between; align-items: flex-end; gap: 12px;
+  margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border);
+}
+.room-card-booking .total-label { font-size: 13px; color: var(--muted); }
+.room-card-booking .total { font-size: 20px; }
+.room-card-booking .left { font-size: 12px; color: var(--warn); margin-top: 2px; }
+.room-card.sold-out img { filter: grayscale(0.7); opacity: 0.8; }
+
+/* Rozetler */
+.badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+.badge-info { background: var(--brand-soft); color: var(--brand); }
+.badge-success { background: var(--ok-bg); color: var(--ok); }
+.badge-danger { background: var(--danger-bg); color: var(--danger); }
+.badge-neutral { background: #eef0f3; color: #475467; }
+
+/* Oda detayı */
+.detail-grid { display: grid; grid-template-columns: 1fr 340px; gap: 32px; align-items: start; }
+.detail-image { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; margin-bottom: 20px; }
+.lead-text { font-size: 17px; color: var(--muted); }
+.facts { list-style: none; padding: 0; margin: 20px 0 0; border-top: 1px solid var(--border); }
+.facts li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+/* Sadece soldaki etiketi soluk yap. Genel '.facts span' yazılsaydı içteki .stars span'ını da ezerdi (CSS özgüllüğü) */
+.facts li > span:first-child { color: var(--muted); }
+.facts strong { text-align: right; }
+.booking-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; box-shadow: var(--shadow); position: sticky; top: 84px; }
+@media (max-width: 860px) { .detail-grid { grid-template-columns: 1fr; } .booking-box { position: static; } }
+.stars { color: var(--accent); letter-spacing: 1px; }
+.stars-empty { color: var(--border); }
+.reviews { margin-top: 40px; max-width: 760px; }
+.review { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-top: 12px; }
+.review-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.review p { margin: 0 0 6px; }
+
+/* Rezervasyon özeti */
+.summary-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); margin-top: 16px; }
+.summary-card > img { width: 100%; aspect-ratio: 21 / 9; object-fit: cover; }
+.summary-body { padding: 24px; }
+.summary-list { display: grid; grid-template-columns: 110px 1fr; gap: 10px 16px; margin: 16px 0; }
+.summary-list dt { color: var(--muted); }
+.summary-list dd { margin: 0; font-weight: 500; }
+.summary-total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--border); padding: 16px 0; font-size: 18px; font-weight: 600; }
+.summary-total .price { font-size: 24px; text-align: right; }
+
+/* Rezervasyonlarım */
+.reservation-list { display: grid; gap: 16px; }
+.reservation-card { display: grid; grid-template-columns: 220px 1fr; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.reservation-card > img { width: 100%; height: 100%; object-fit: cover; min-height: 160px; }
+.reservation-body { padding: 18px 20px; }
+.reservation-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.reservation-head h3 { margin-bottom: 2px; }
+.reservation-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 16px 0 0; }
+.reservation-info span { display: block; font-size: 12px; color: var(--muted); }
+.extras { list-style: none; padding: 10px 0 0; margin: 12px 0 0; border-top: 1px dashed var(--border); font-size: 14px; color: var(--muted); }
+.extras li { display: flex; justify-content: space-between; padding: 2px 0; }
+.reservation-actions { display: flex; gap: 8px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+.btn.danger { color: var(--danger); border-color: #f3c7c2; }
+.btn.danger:hover { background: var(--danger-bg); }
+@media (max-width: 640px) { .reservation-card { grid-template-columns: 1fr; } .reservation-card > img { height: 160px; } }
+
+/* Yorum formu */
+.review-form { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+.star-input { display: flex; gap: 4px; margin-bottom: 12px; }
+.star-input button { background: none; border: none; font-size: 28px; line-height: 1; cursor: pointer; color: var(--border); padding: 0 2px; }
+.star-input button.on { color: var(--accent); }
+.field textarea { resize: vertical; min-height: 80px; }

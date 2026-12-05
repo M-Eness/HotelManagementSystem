@@ -17,7 +17,8 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false)
 
   // Korumalı bir sayfadan yönlendirildiyse (ProtectedRoute state.from koyar) giriş sonrası oraya dönülür
-  const redirectTo = (role) => location.state?.from?.pathname ?? homePathFor(role)
+  const from = location.state?.from
+  const redirectTo = (role) => (from ? from.pathname + (from.search ?? '') : homePathFor(role))
 
   // Zaten giriş yapmışsa login sayfasını gösterme.
   // DİKKAT: Başarılı girişte setUser() bu bileşeni yeniden çizdirir ve bu satır handleSubmit'teki

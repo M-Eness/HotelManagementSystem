@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, NavLink } from 'react-router'
 import { useAuth } from '../context/AuthContext'
 import { ROLE_LABELS } from '../utils/roles'
+import CurrencySelector from './CurrencySelector'
 
 /** Üst menü. Gösterilen bağlantılar giriş durumuna ve role göre değişir. */
 export default function Navbar() {
@@ -35,12 +36,23 @@ export default function Navbar() {
             Ana sayfa
           </NavLink>
 
+          <NavLink to="/odalar" className={linkClass} onClick={close}>
+            Odalar
+          </NavLink>
+
           {/* Koşullu render: && sağdaki JSX'i sadece koşul doğruysa çizer */}
           {isAuthenticated && (
-            <NavLink to="/hesabim" className={linkClass} onClick={close}>
-              Hesabım
-            </NavLink>
+            <>
+              <NavLink to="/rezervasyonlarim" className={linkClass} onClick={close}>
+                Rezervasyonlarım
+              </NavLink>
+              <NavLink to="/hesabim" className={linkClass} onClick={close}>
+                Hesabım
+              </NavLink>
+            </>
           )}
+
+          <CurrencySelector />
 
           <div className="nav-auth">
             {isAuthenticated ? (
