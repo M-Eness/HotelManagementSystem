@@ -23,3 +23,9 @@ export async function createReview(id, review) {
   const { data } = await client.post(`/reservations/${id}/review`, review)
   return data
 }
+
+/** PUT /api/reservations/{id}/review  { rating, comment }  -> kendi yorumunu düzenler */
+export async function updateReview(id, review) {
+  const { data } = await client.put(`/reservations/${id}/review`, review)
+  return data
+}
