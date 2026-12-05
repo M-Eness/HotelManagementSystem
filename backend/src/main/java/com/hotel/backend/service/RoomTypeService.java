@@ -104,10 +104,33 @@ public class RoomTypeService {
 
     private void apply(RoomType rt, RoomTypeRequest request) {
         rt.setName(request.name().trim());
-        rt.setDescription(request.description());
+        rt.setDescription(blankToNull(request.description()));
+        rt.setLongDescription(blankToNull(request.longDescription()));
         rt.setPricePerNight(request.pricePerNight());
         rt.setCapacity(request.capacity());
-        rt.setImageUrl(request.imageUrl() == null || request.imageUrl().isBlank() ? null : request.imageUrl().trim());
+        rt.setSizeSqm(request.sizeSqm());
+        rt.setBedType(blankToNull(request.bedType()));
+        rt.setViewType(blankToNull(request.viewType()));
+        rt.setImageUrl(blankToNull(request.imageUrl()));
+        // Koleksiyonu yeni liste ile DEĞİŞTİRMİYORUZ, mevcut listeyi temizleyip dolduruyoruz:
+        // Hibernate bu listeyi izliyor; referans değişirse koleksiyon takibi bozulur.
+        replaceAll(rt.getImages(), request.images());
+        replaceAll(rt.getAmenities(), request.amenities());
+    }
+
+    private static void replaceAll(List<String> target, List<String> source) {
+        target.clear();
+        if (source != null) {
+            source.stream()
+                    .filter(v -> v != null && !v.isBlank())
+                    .map(String::trim)
+                    .distinct()
+                    .forEach(target::add);
+        }
+    }
+
+    private static String blankToNull(String value) {
+        return (value == null || value.isBlank()) ? null : value.trim();
     }
 
     private RoomTypeResponse toResponse(RoomType rt) {

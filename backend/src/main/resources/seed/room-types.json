@@ -1,0 +1,122 @@
+[
+  {
+    "name": "Classic Oda",
+    "description": "Şehrin ışıklarına bakan, sıcak ahşap ve keten dokularla döşenmiş, sakin ve zamansız bir oda.",
+    "longDescription": "Classic Oda, Lazuli Bosphorus'un sade zarafetini en saf hâliyle sunar. Yumuşak ışık, doğal meşe zeminler ve el dokuması keten perdeler, şehrin enerjisinden sonra dinlendirici bir sığınak yaratır.\n\nÖzel olarak üretilmiş King yatağımız, kaz tüyü yastıklar ve Mısır pamuğu nevresimlerle donatılmıştır. Geniş çalışma masası ve hızlı Wi-Fi ile iş seyahatleri için de idealdir.\n\nMermer banyoda yağmur duşu, ısıtmalı havlu askısı ve Lazuli'ye özel organik banyo ürünleri sizi bekler.",
+    "pricePerNight": 2500.0,
+    "capacity": 2,
+    "sizeSqm": 28,
+    "bedType": "King yatak",
+    "viewType": "Şehir manzarası",
+    "imageUrl": "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=1600&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1600&q=80",
+      "https://images.unsplash.com/photo-1512918728675-ed5a9ecdebfd?auto=format&fit=crop&w=1600&q=80",
+      "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=1600&q=80"
+    ],
+    "amenities": [
+      "Ücretsiz yüksek hızlı Wi-Fi",
+      "Yağmur duşu",
+      "Nespresso kahve makinesi",
+      "55\" akıllı TV",
+      "Çalışma masası",
+      "Kasa",
+      "Klima",
+      "Organik banyo ürünleri",
+      "Bornoz ve terlik",
+      "24 saat oda servisi",
+      "Seccade ve kıble yönü işareti"
+    ]
+  },
+  {
+    "name": "Deluxe Boğaz Odası",
+    "description": "Fransız balkonundan Boğaz'ın eşsiz manzarasını izleyebileceğiniz, ferah ve rafine bir oda.",
+    "longDescription": "Deluxe Boğaz Odası, güne İstanbul Boğazı'nın ışıltısıyla uyanmanız için tasarlandı. Yerden tavana uzanan pencereler ve Fransız balkon, odayı gün boyu doğal ışıkla doldurur.\n\nİtalyan tasarım mobilyalar, lacivert ve altın tonlarındaki detaylar ve özenle seçilmiş sanat eserleri, otelin adını aldığı lapis lazuli taşına bir selam niteliğindedir. Akşamları minibarınızdaki doğal meyve suları ve geleneksel şerbetler eşliğinde vapurların ışıklarını izleyebilirsiniz.\n\nBanyoda bağımsız küvet ve ayrı yağmur duşu bulunur.",
+    "pricePerNight": 3800.0,
+    "capacity": 2,
+    "sizeSqm": 36,
+    "bedType": "King yatak",
+    "viewType": "Boğaz manzarası, Fransız balkon",
+    "imageUrl": "https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1600&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=1600&q=80",
+      "https://images.unsplash.com/photo-1629140727571-9b5c6f6267b4?auto=format&fit=crop&w=1600&q=80",
+      "https://images.unsplash.com/photo-1620626011761-996317b8d101?auto=format&fit=crop&w=1600&q=80"
+    ],
+    "amenities": [
+      "Boğaz manzarası",
+      "Fransız balkon",
+      "Bağımsız küvet",
+      "Yağmur duşu",
+      "Nespresso kahve makinesi",
+      "Ücretsiz minibar (meyve suyu ve şerbetler)",
+      "65\" akıllı TV",
+      "Ücretsiz yüksek hızlı Wi-Fi",
+      "Kasa",
+      "Bornoz ve terlik",
+      "Yastık menüsü",
+      "Seccade ve kıble yönü işareti"
+    ]
+  },
+  {
+    "name": "Aile Odası",
+    "description": "İki yatak alanı ve geniş oturma bölümüyle ailelerin rahatça yayılabileceği, bahçeye bakan bir oda.",
+    "longDescription": "Aile Odası, birlikte seyahat etmenin keyfini çıkarmak isteyen aileler için tasarlandı. Bir King yatak ve iki tek yatağın yer aldığı ferah düzen, herkese kendi alanını sunar.\n\nGeniş oturma bölümünde yumuşak koltuklar ve büyük bir yemek masası bulunur. Çocuklar için hoş geldin paketi, bebek yatağı ve çocuk bornozları talep üzerine ücretsiz hazırlanır.\n\nOdanın penceresi otelin iç bahçesine açılır; şehrin ortasında sessiz ve yeşil bir manzara.",
+    "pricePerNight": 5200.0,
+    "capacity": 4,
+    "sizeSqm": 48,
+    "bedType": "1 King + 2 tek yatak",
+    "viewType": "Bahçe manzarası",
+    "imageUrl": "https://images.unsplash.com/photo-1595576508898-0ad5c879a061?auto=format&fit=crop&w=1600&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1600&q=80",
+      "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1600&q=80",
+      "https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?auto=format&fit=crop&w=1600&q=80"
+    ],
+    "amenities": [
+      "Geniş oturma alanı",
+      "Yemek masası",
+      "Çocuk hoş geldin paketi",
+      "Bebek yatağı (talep üzerine)",
+      "Yağmur duşu",
+      "2 adet akıllı TV",
+      "Ücretsiz yüksek hızlı Wi-Fi",
+      "Mini buzdolabı",
+      "Kasa",
+      "Klima",
+      "Seccade ve kıble yönü işareti"
+    ]
+  },
+  {
+    "name": "Lazuli Suit",
+    "description": "Ayrı salon, panoramik Boğaz manzarası ve özel butler hizmetiyle otelin en seçkin süiti.",
+    "longDescription": "Lazuli Suit, otelin en üst katında, 180 derecelik panoramik Boğaz manzarasıyla İstanbul'u ayaklarınızın altına serer. Ayrı salon, yatak odası ve giyinme odasından oluşan süit, bir evin konforunu beş yıldızlı otel hizmetiyle birleştirir.\n\nSalonda şömine, özel tasarım kanepe takımı ve sekiz kişilik yemek masası bulunur. Mermer banyoda manzaraya bakan jakuzi, çift lavabo ve buhar odası sizi bekler.\n\nSüit misafirlerine özel butler hizmeti, havalimanı VIP transferi, hamam & spa'da öncelikli rezervasyon ve her akşam odanıza ikram edilen Türk kahvesi ile lokum dahildir.",
+    "pricePerNight": 8500.0,
+    "capacity": 3,
+    "sizeSqm": 85,
+    "bedType": "Super King yatak",
+    "viewType": "Panoramik Boğaz manzarası",
+    "imageUrl": "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1600&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1591088398332-8a7791972843?auto=format&fit=crop&w=1600&q=80",
+      "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1600&q=80",
+      "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1600&q=80",
+      "https://images.unsplash.com/photo-1507652313519-d4e9174996dd?auto=format&fit=crop&w=1600&q=80"
+    ],
+    "amenities": [
+      "Panoramik Boğaz manzarası",
+      "Ayrı salon ve yemek alanı",
+      "Manzaralı jakuzi",
+      "Buhar odası",
+      "Özel butler hizmeti",
+      "Havalimanı VIP transferi",
+      "Hamam & spa'da öncelikli rezervasyon",
+      "Akşam Türk kahvesi ve lokum ikramı",
+      "Ücretsiz minibar (meyve suyu ve şerbetler)",
+      "Bang & Olufsen ses sistemi",
+      "Ücretsiz yüksek hızlı Wi-Fi",
+      "Giyinme odası",
+      "Seccade ve kıble yönü işareti"
+    ]
+  }
+]

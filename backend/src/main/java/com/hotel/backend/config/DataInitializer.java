@@ -1,14 +1,19 @@
 package com.hotel.backend.config;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hotel.backend.entity.*;
 import com.hotel.backend.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -37,6 +42,7 @@ public class DataInitializer implements CommandLineRunner {
     private final ReservationRepository reservationRepository;
     private final ReviewRepository reviewRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ObjectMapper objectMapper;   // Spring Boot'un hazır JSON okuyucusu (Jackson)
 
     @Override
     @Transactional
@@ -56,19 +62,12 @@ public class DataInitializer implements CommandLineRunner {
         User guest2 = userRepository.save(new User("Ayşe Yılmaz", "ayse@hotel.com",
                 passwordEncoder.encode("misafir123"), "05550000004", Role.GUEST));
 
-        // ---- Oda tipleri ----
-        RoomType standard = roomTypeRepository.save(new RoomType("Standart Oda",
-                "Şehir manzaralı, çift kişilik yatak, çalışma masası ve ücretsiz Wi-Fi.",
-                new BigDecimal("2500.00"), 2, "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=1200&q=80"));
-        RoomType deluxe = roomTypeRepository.save(new RoomType("Deluxe Oda",
-                "Deniz manzaralı balkon, king-size yatak, minibar ve kahve makinesi.",
-                new BigDecimal("3800.00"), 2, "https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1200&q=80"));
-        RoomType family = roomTypeRepository.save(new RoomType("Aile Odası",
-                "Bir çift kişilik ve iki tek kişilik yatak, geniş oturma alanı.",
-                new BigDecimal("5200.00"), 4, "https://images.unsplash.com/photo-1595576508898-0ad5c879a061?auto=format&fit=crop&w=1200&q=80"));
-        RoomType suite = roomTypeRepository.save(new RoomType("Suit",
-                "Ayrı salon, jakuzi, panoramik deniz manzarası ve özel karşılama.",
-                new BigDecimal("8500.00"), 3, "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=80"));
+        // ---- Oda tipleri (detaylı içerik ve galeri: resources/seed/room-types.json) ----
+        List<RoomType> types = loadRoomTypes();
+        RoomType standard = types.get(0);
+        RoomType deluxe = types.get(1);
+        RoomType family = types.get(2);
+        RoomType suite = types.get(3);
 
         // ---- Odalar ----
         Room r101 = new Room("101", 1, standard);
@@ -123,6 +122,32 @@ public class DataInitializer implements CommandLineRunner {
         log.info("Örnek veri eklendi: {} kullanıcı, {} oda tipi, {} oda, {} ek hizmet, {} rezervasyon.",
                 userRepository.count(), roomTypeRepository.count(), roomRepository.count(),
                 extraRepository.count(), reservationRepository.count());
+    }
+
+    /** JSON'daki bir oda tipi kaydı (sadece okumak için; entity değil). */
+    private record SeedRoomType(String name, String description, String longDescription, BigDecimal pricePerNight,
+                                Integer capacity, Integer sizeSqm, String bedType, String viewType,
+                                String imageUrl, List<String> images, List<String> amenities) {
+    }
+
+    /** Oda tiplerini classpath'teki JSON dosyasından okuyup kaydeder. İçerik kodda değil veri dosyasında durur. */
+    private List<RoomType> loadRoomTypes() {
+        try (InputStream in = new ClassPathResource("seed/room-types.json").getInputStream()) {
+            List<SeedRoomType> seeds = objectMapper.readValue(in, new TypeReference<>() {});
+            return seeds.stream().map(seed -> {
+                RoomType rt = new RoomType(seed.name(), seed.description(), seed.pricePerNight(),
+                        seed.capacity(), seed.imageUrl());
+                rt.setLongDescription(seed.longDescription());
+                rt.setSizeSqm(seed.sizeSqm());
+                rt.setBedType(seed.bedType());
+                rt.setViewType(seed.viewType());
+                rt.getImages().addAll(seed.images());
+                rt.getAmenities().addAll(seed.amenities());
+                return roomTypeRepository.save(rt);
+            }).toList();
+        } catch (IOException e) {
+            throw new IllegalStateException("seed/room-types.json okunamadı", e);
+        }
     }
 
     /** Gece sayısı x gecelik fiyat ile toplam tutarı hesaplayıp rezervasyon nesnesi oluşturur. */
