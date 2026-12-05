@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { getErrorMessage } from '../../api/client'
 import * as api from '../../api/receptionApi'
 import Price from '../../components/Price'
+import RoomStatusBadge from '../../components/RoomStatusBadge'
 import StatusBadge from '../../components/StatusBadge'
 import { formatDate } from '../../utils/format'
 import ExtrasModal from './ExtrasModal'
@@ -41,6 +42,10 @@ export default function ReservationTable({ reservations, emptyText, onChanged, n
     if (updated) setInvoice(updated)
   }
 
+  /** Oda temizlendi: durumu Müsait yap; ardından check-in yapılabilir */
+  const handleRoomReady = (r) =>
+    run(r, () => api.setRoomStatus(r.roomId, 'AVAILABLE'), () => `Oda ${r.roomNumber} müsait olarak işaretlendi, check-in yapılabilir.`)
+
   const handleCancel = (r) => {
     if (!window.confirm(`#${r.id} numaralı rezervasyon iptal edilsin mi?`)) return
     run(r, api.cancelReservation, (u) => `#${u.id} numaralı rezervasyon iptal edildi.`)
@@ -75,6 +80,10 @@ export default function ReservationTable({ reservations, emptyText, onChanged, n
                     <td>
                       {r.roomNumber}
                       <span className="sub">{r.roomTypeName}</span>
+                      {/* Check-in bekleyen rezervasyonun odası müsait değilse resepsiyon butona basmadan görsün */}
+                      {r.status === 'CONFIRMED' && r.roomStatus && r.roomStatus !== 'AVAILABLE' && (
+                        <span className="room-warning"><RoomStatusBadge status={r.roomStatus} /></span>
+                      )}
                     </td>
                     <td>
                       {formatDate(r.checkInDate)} → {formatDate(r.checkOutDate)}
@@ -87,8 +96,17 @@ export default function ReservationTable({ reservations, emptyText, onChanged, n
                     </td>
                     <td className="actions-col">
                       <div className="row-actions">
+                        {r.status === 'CONFIRMED' && r.roomStatus === 'CLEANING' && (
+                          <button type="button" className="btn btn-ghost btn-xs" disabled={busy} onClick={() => handleRoomReady(r)}
+                                  title="Oda temizlendiyse müsait olarak işaretle">
+                            Temizlendi
+                          </button>
+                        )}
                         {r.status === 'CONFIRMED' && (
-                          <button type="button" className="btn btn-primary btn-xs" disabled={busy} onClick={() => handleCheckIn(r)}>
+                          <button type="button" className="btn btn-primary btn-xs"
+                                  disabled={busy || (r.roomStatus && r.roomStatus !== 'AVAILABLE')}
+                                  title={r.roomStatus && r.roomStatus !== 'AVAILABLE' ? 'Oda müsait olmadan check-in yapılamaz' : undefined}
+                                  onClick={() => handleCheckIn(r)}>
                             Check-in
                           </button>
                         )}
