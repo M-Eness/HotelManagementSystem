@@ -5,6 +5,7 @@ import ExtrasAdmin from './ExtrasAdmin'
 import ReviewsAdmin from './ReviewsAdmin'
 import RoomsAdmin from './RoomsAdmin'
 import RoomTypesAdmin from './RoomTypesAdmin'
+import UsersAdmin from './UsersAdmin'
 
 /** Yönetici paneli: oda tipi, oda ve ek hizmet CRUD'u + yorum moderasyonu. */
 export default function AdminPage() {
@@ -16,7 +17,7 @@ export default function AdminPage() {
       <div className="page-head">
         <div>
           <h1>Yönetim</h1>
-          <p className="muted">Oda tipleri, odalar, ek hizmetler ve misafir yorumları</p>
+          <p className="muted">Oda tipleri, odalar, ek hizmetler, yorumlar ve kullanıcılar</p>
         </div>
       </div>
 
@@ -33,6 +34,7 @@ export default function AdminPage() {
           { id: 'odalar', label: 'Odalar', render: () => <RoomsAdmin notify={notify} /> },
           { id: 'hizmetler', label: 'Ek hizmetler', render: () => <ExtrasAdmin notify={notify} /> },
           { id: 'yorumlar', label: 'Yorumlar', render: () => <ReviewsAdmin notify={notify} /> },
+          { id: 'kullanicilar', label: 'Kullanıcılar', render: () => <UsersAdmin notify={notify} /> },
         ]}
       />
     </div>

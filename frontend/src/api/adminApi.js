@@ -26,3 +26,10 @@ export const deleteExtra = (id) => client.delete(`/admin/extras/${id}`)
 // Yorumlar
 export const listReviews = () => client.get('/admin/reviews').then((r) => r.data)
 export const deleteReview = (id) => client.delete(`/admin/reviews/${id}`)
+
+// Kullanıcılar
+export const listUsers = (role) =>
+  client.get('/admin/users', { params: role ? { role } : {} }).then((r) => r.data)
+export const createUser = (body) => client.post('/admin/users', body).then((r) => r.data)
+export const updateUser = (id, body) => client.put(`/admin/users/${id}`, body).then((r) => r.data)
+export const deleteUser = (id) => client.delete(`/admin/users/${id}`)

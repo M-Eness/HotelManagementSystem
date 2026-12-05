@@ -58,4 +58,8 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
                               @Param("checkOut") LocalDate checkOut);
 
     boolean existsByRoomId(Long roomId);
+
+    long countByUserId(Long userId);
+
+    boolean existsByUserId(Long userId);
 }
