@@ -1,7 +1,9 @@
 package com.hotel.backend.dto.reservation;
 
+import com.hotel.backend.dto.review.ReviewSummary;
 import com.hotel.backend.entity.Reservation;
 import com.hotel.backend.entity.ReservationStatus;
+import com.hotel.backend.entity.RoomStatus;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -23,6 +25,7 @@ public record ReservationResponse(
         // oda
         Long roomId,
         String roomNumber,
+        RoomStatus roomStatus,        // odanın şu anki fiziksel durumu (resepsiyon check-in öncesi görsün)
         Long roomTypeId,
         String roomTypeName,
         String roomTypeImageUrl,
@@ -43,7 +46,8 @@ public record ReservationResponse(
         // arayüz bayrakları
         boolean cancellable,
         boolean reviewable,
-        boolean reviewed
+        boolean reviewed,
+        ReviewSummary review          // yorum yapıldıysa yorumun kendisi, yoksa null
 ) {
     public static ReservationResponse from(Reservation r) {
         List<ReservationExtraResponse> extras = r.getExtras().stream()
@@ -61,13 +65,14 @@ public record ReservationResponse(
         return new ReservationResponse(
                 r.getId(), r.getStatus(), r.getCheckInDate(), r.getCheckOutDate(),
                 ChronoUnit.DAYS.between(r.getCheckInDate(), r.getCheckOutDate()), r.getGuestCount(),
-                room.getId(), room.getRoomNumber(), type.getId(), type.getName(), type.getImageUrl(),
+                room.getId(), room.getRoomNumber(), room.getStatus(), type.getId(), type.getName(), type.getImageUrl(),
                 user.getId(), user.getFullName(), user.getEmail(), user.getPhone(),
                 r.getTotalPrice(), extrasTotal, r.getTotalPrice().add(extrasTotal), extras,
                 r.getCreatedAt(), r.getCheckedInAt(), r.getCheckedOutAt(),
                 isCancellable(r),
                 r.getStatus() == ReservationStatus.CHECKED_OUT && !reviewed,
-                reviewed);
+                reviewed,
+                ReviewSummary.from(r.getReview()));
     }
 
     /** İptal kuralı: sadece onaylı (henüz giriş yapılmamış) ve giriş günü geçmemiş rezervasyonlar. */
