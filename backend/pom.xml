@@ -115,4 +115,77 @@
             </plugin>
         </plugins>
     </build>
+    <!--
+        YAYIN DERLEMESİ:  ./mvnw -Pprod clean package -DskipTests
+        1) React uygulamasını derler (frontend/ -> frontend/dist)
+        2) Çıktıyı jar'ın içine static/ olarak kopyalar -> tek jar hem siteyi hem API'yi sunar
+        3) Yerel application.properties'i (içinde yerel şifreler var) jar'a KOYMAZ; yayında
+           application-prod.properties + ortam değişkenleri kullanılır
+        Derleme ayrı bir klasöre (target-prod/) yapılır; IDE'nin kullandığı target/ etkilenmez.
+    -->
+    <profiles>
+        <profile>
+            <id>prod</id>
+            <build>
+                <directory>${project.basedir}/target-prod</directory>
+                <resources>
+                    <resource>
+                        <directory>src/main/resources</directory>
+                        <excludes>
+                            <exclude>application.properties</exclude>
+                            <exclude>application.properties.example</exclude>
+                        </excludes>
+                    </resource>
+                </resources>
+                <plugins>
+                    <!-- npm komutlarını Maven'ın bir parçası olarak çalıştırır -->
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>3.5.0</version>
+                        <executions>
+                            <execution>
+                                <id>npm-install</id>
+                                <phase>generate-resources</phase>
+                                <goals><goal>exec</goal></goals>
+                                <configuration>
+                                    <executable>npm</executable>
+                                    <workingDirectory>${project.basedir}/../frontend</workingDirectory>
+                                    <arguments><argument>install</argument></arguments>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <id>npm-build</id>
+                                <phase>generate-resources</phase>
+                                <goals><goal>exec</goal></goals>
+                                <configuration>
+                                    <executable>npm</executable>
+                                    <workingDirectory>${project.basedir}/../frontend</workingDirectory>
+                                    <arguments><argument>run</argument><argument>build</argument></arguments>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <!-- frontend/dist -> jar içinde static/ (Spring Boot static/ altını otomatik sunar) -->
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-resources-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>copy-frontend</id>
+                                <phase>process-resources</phase>
+                                <goals><goal>copy-resources</goal></goals>
+                                <configuration>
+                                    <outputDirectory>${project.build.outputDirectory}/static</outputDirectory>
+                                    <resources>
+                                        <resource><directory>${project.basedir}/../frontend/dist</directory></resource>
+                                    </resources>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>
