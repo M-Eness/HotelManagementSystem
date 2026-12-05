@@ -13,7 +13,12 @@ import ReservationTable from './ReservationTable'
 export default function ReceptionPage() {
   // Sayfa seviyesinde tek bir bildirim alanı; alt bileşenler notify() ile mesaj gönderir
   const [notice, setNotice] = useState(null)   // { type: 'success' | 'error', text }
-  const notify = useCallback((type, text) => setNotice({ type, text }), [])
+  // Mesaj sayfanın üstünde gösteriliyor; kullanıcı aşağıdaki tabloda işlem yaptıysa mesajı görmeyebilir.
+  // Bu yüzden her bildirimde sayfanın başına (mesaja) kayıyoruz.
+  const notify = useCallback((type, text) => {
+    setNotice({ type, text })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }, [])
 
   return (
     <div className="container page wide">

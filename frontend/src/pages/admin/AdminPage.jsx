@@ -10,7 +10,12 @@ import UsersAdmin from './UsersAdmin'
 /** Yönetici paneli: oda tipi, oda ve ek hizmet CRUD'u + yorum moderasyonu. */
 export default function AdminPage() {
   const [notice, setNotice] = useState(null)
-  const notify = useCallback((type, text) => setNotice({ type, text }), [])
+  // Mesaj sayfanın üstünde gösteriliyor; kullanıcı aşağıdaki tabloda işlem yaptıysa mesajı görmeyebilir.
+  // Bu yüzden her bildirimde sayfanın başına (mesaja) kayıyoruz.
+  const notify = useCallback((type, text) => {
+    setNotice({ type, text })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }, [])
 
   return (
     <div className="container page wide">
