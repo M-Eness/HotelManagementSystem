@@ -37,6 +37,8 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
      * İki aralık çakışır <=> mevcut.checkIn < yeni.checkOut VE mevcut.checkOut > yeni.checkIn
      * İptal edilmiş ve çıkışı yapılmış (CHECKED_OUT: misafir oteli terk etti, erken çıkmış olabilir)
      * rezervasyonlar odayı artık meşgul etmez. Bakımdaki odalar listelenmez.
+     * Sıralama: şu an fiziksel olarak boş (AVAILABLE) odalar önce gelir. Böylece çıkışı gecikmiş bir
+     * misafirin hâlâ kaldığı veya temizlenmekte olan oda, başka seçenek varsa yeni misafire verilmez.
      */
     @Query("""
             SELECT r FROM Room r
@@ -49,7 +51,9 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
                     AND res.checkInDate < :checkOut
                     AND res.checkOutDate > :checkIn
               )
-            ORDER BY r.roomNumber
+            ORDER BY
+              CASE WHEN r.status = com.hotel.backend.entity.RoomStatus.AVAILABLE THEN 0 ELSE 1 END,
+              r.roomNumber
             """)
     List<Room> findAvailableRooms(@Param("roomTypeId") Long roomTypeId,
                                   @Param("checkIn") LocalDate checkIn,

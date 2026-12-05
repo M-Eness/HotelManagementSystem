@@ -85,7 +85,7 @@ public class ReceptionService {
         Room room = r.getRoom();
         switch (room.getStatus()) {
             case OCCUPIED -> throw new BusinessException("Oda " + room.getRoomNumber() + " hâlâ dolu görünüyor. Önceki misafirin çıkışını yapın.");
-            case CLEANING -> throw new BusinessException("Oda " + room.getRoomNumber() + " temizleniyor. Temizlik bitince odayı AVAILABLE yapın.");
+            case CLEANING -> throw new BusinessException("Oda " + room.getRoomNumber() + " temizleniyor. Temizlik bitince oda durumunu \"Müsait\" yapın.");
             case MAINTENANCE -> throw new BusinessException("Oda " + room.getRoomNumber() + " bakımda.");
             case AVAILABLE -> { /* devam */ }
         }
