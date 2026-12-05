@@ -1,5 +1,6 @@
 import { Link, Outlet } from 'react-router'
 import { HOTEL } from '../config/hotel'
+import HomeLink from './HomeLink'
 import Navbar from './Navbar'
 import ScrollManager from './ScrollManager'
 
@@ -22,10 +23,10 @@ export default function Layout() {
         <div className="container">
           <div className="footer-grid">
             <div>
-              <div className="brand-text">
+              <HomeLink className="brand-text footer-brand" aria-label={`${HOTEL.fullName} ana sayfa`}>
                 <span className="brand-name">{HOTEL.name.toUpperCase()}</span>
                 <span className="brand-sub">{HOTEL.tagline}</span>
-              </div>
+              </HomeLink>
               <p style={{ marginTop: 16, maxWidth: 360 }}>{HOTEL.slogan}</p>
             </div>
             <div>
@@ -47,7 +48,7 @@ export default function Layout() {
             </div>
           </div>
           <div className="footer-bottom">
-            <span>© {YEAR} {HOTEL.fullName}. Kurgusal bir otel; ders projesi.</span>
+            <span>© {YEAR} {HOTEL.fullName}. Tüm hakları saklıdır.</span>
             <span>Giriş {HOTEL.checkInTime} · Çıkış {HOTEL.checkOutTime} · Fiyatlar TL, döviz kurları Frankfurter API</span>
           </div>
         </div>

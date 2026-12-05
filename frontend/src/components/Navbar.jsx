@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { Link, NavLink } from 'react-router'
+import { Link, NavLink, useLocation } from 'react-router'
 import { useAuth } from '../context/AuthContext'
 import { ROLE_LABELS, isStaff } from '../utils/roles'
 import { HOTEL } from '../config/hotel'
 import CurrencySelector from './CurrencySelector'
+import HomeLink from './HomeLink'
 
 /** Üst menü. Gösterilen bağlantılar giriş durumuna ve role göre değişir. */
 export default function Navbar() {
@@ -13,17 +14,24 @@ export default function Navbar() {
   // NavLink, aktif sayfadaysa "active" sınıfını kendisi ekler
   const linkClass = ({ isActive }) => 'nav-link' + (isActive ? ' active' : '')
   const close = () => setMenuOpen(false)
+  const { pathname, hash } = useLocation()
+
+  // "Otel" bağlantısı: zaten ana sayfadaysan sayfanın başına kay (aynı adrese tıklamak normalde bir şey yapmaz)
+  const goHomeTop = () => {
+    close()
+    if (pathname === '/' && !hash) window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   return (
     <header className="navbar">
       <div className="container navbar-inner">
-        <Link to="/" className="brand" onClick={close} aria-label={`${HOTEL.fullName} ana sayfa`}>
+        <HomeLink className="brand" onClick={close} aria-label={`${HOTEL.fullName} ana sayfa`}>
           <span className="brand-mark" aria-hidden="true">{HOTEL.name[0]}</span>
           <span className="brand-text">
             <span className="brand-name">{HOTEL.name.toUpperCase()}</span>
             <span className="brand-sub">{HOTEL.tagline}</span>
           </span>
-        </Link>
+        </HomeLink>
 
         <button
           type="button"
@@ -36,7 +44,7 @@ export default function Navbar() {
         </button>
 
         <nav className={'nav-links' + (menuOpen ? ' open' : '')}>
-          <NavLink to="/" end className={linkClass} onClick={close}>
+          <NavLink to="/" end className={linkClass} onClick={goHomeTop}>
             Otel
           </NavLink>
 
