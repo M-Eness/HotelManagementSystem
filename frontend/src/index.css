@@ -484,6 +484,7 @@ p { margin: 0 0 12px; }
 .table .clamp { max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .table .row-muted td { opacity: 0.55; }
 .actions-col { width: 1%; white-space: nowrap; }
+.room-warning { display: block; margin-top: 4px; }
 .row-actions { display: flex; gap: 6px; justify-content: flex-end; }
 .thumb-cell { width: 72px; }
 .thumb-cell img, .thumb-empty { width: 60px; height: 44px; object-fit: cover; border-radius: 8px; background: var(--bg-alt); display: block; }
@@ -537,6 +538,8 @@ p { margin: 0 0 12px; }
 .footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 40px; }
 .footer .brand-name { color: #fff; font-size: 26px; }
 .footer .brand-sub { color: rgba(255, 255, 255, 0.5); }
+.footer-brand { display: inline-flex; text-decoration: none !important; }
+.footer-brand:hover .brand-name { color: #e9d3a9; }
 .footer h4 { color: #fff; font-size: 13px; text-transform: uppercase; letter-spacing: 0.14em; margin: 0 0 14px; font-weight: 600; }
 .footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .footer a { color: rgba(255, 255, 255, 0.72); }
@@ -553,3 +556,8 @@ p { margin: 0 0 12px; }
 }
 .rating-block { font-size: 15px; }
 .rating-block .stars { font-size: 16px; }
+
+/* Rezervasyonlarım: misafirin kendi yorumu */
+.my-review { margin-top: 16px; padding: 14px 16px; border-radius: 14px; background: var(--bg-alt); }
+.my-review-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.my-review p { margin: 0 0 6px; font-size: 15px; }
