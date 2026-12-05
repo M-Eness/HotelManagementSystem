@@ -105,7 +105,9 @@ export default function RoomTypeDetailPage() {
                   <Stars value={r.rating} />
                 </div>
                 {r.comment && <p>{r.comment}</p>}
-                <span className="muted small">Konaklama: {formatDate(r.stayDate)}</span>
+                <span className="muted small">
+                  Konaklama: {formatDate(r.stayDate)}{r.editedAt && ' · düzenlendi'}
+                </span>
               </article>
             ))}
           </section>

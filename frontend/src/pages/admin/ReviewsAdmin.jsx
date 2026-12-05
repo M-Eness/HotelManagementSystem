@@ -37,7 +37,10 @@ export default function ReviewsAdmin({ notify }) {
             </div>
             <p>{r.comment || <span className="muted">(yorum metni yok)</span>}</p>
             <div className="review-foot">
-              <span className="muted small">Konaklama: {formatDate(r.stayDate)}</span>
+              <span className="muted small">
+                Konaklama: {formatDate(r.stayDate)}
+                {r.editedAt && ` · düzenlendi ${new Date(r.editedAt).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })}`}
+              </span>
               <button type="button" className="btn btn-ghost btn-xs danger" onClick={() => handleDelete(r)}>Sil</button>
             </div>
           </article>
