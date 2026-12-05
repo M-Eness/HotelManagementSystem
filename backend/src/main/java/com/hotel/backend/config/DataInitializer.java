@@ -6,6 +6,7 @@ import com.hotel.backend.entity.*;
 import com.hotel.backend.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -24,7 +25,7 @@ import java.util.List;
  * Uygulama ilk açıldığında (veritabanı boşsa) demo için örnek veri ekler.
  * CommandLineRunner: Spring context hazır olduktan hemen sonra run() metodu bir kez çalışır.
  *
- * Test hesapları (şifreler sadece yerel demo içindir):
+ * Test hesapları (şifreler sadece yerel demo içindir; yayında app.seed.* ortam değişkenlerinden gelir):
  *   admin@hotel.com      / admin123      (ADMIN)
  *   resepsiyon@hotel.com / resepsiyon123 (RECEPTIONIST)
  *   misafir@hotel.com    / misafir123    (GUEST)
@@ -44,6 +45,15 @@ public class DataInitializer implements CommandLineRunner {
     private final PasswordEncoder passwordEncoder;
     private final ObjectMapper objectMapper;   // Spring Boot'un hazır JSON okuyucusu (Jackson)
 
+    // @Value + varsayılan değer: yerelde ayar yoksa demo şifreleri kullanılır.
+    // Yayında (application-prod.properties) bu değerler ortam değişkenlerinden ZORUNLU olarak okunur.
+    @Value("${app.seed.admin-password:admin123}")
+    private String adminPassword;
+    @Value("${app.seed.reception-password:resepsiyon123}")
+    private String receptionPassword;
+    @Value("${app.seed.guest-password:misafir123}")
+    private String guestPassword;
+
     @Override
     @Transactional
     public void run(String... args) {
@@ -54,13 +64,13 @@ public class DataInitializer implements CommandLineRunner {
 
         // ---- Kullanıcılar ----
         userRepository.save(new User("Sistem Yöneticisi", "admin@hotel.com",
-                passwordEncoder.encode("admin123"), "05550000001", Role.ADMIN));
+                passwordEncoder.encode(adminPassword), "05550000001", Role.ADMIN));
         userRepository.save(new User("Resepsiyon Görevlisi", "resepsiyon@hotel.com",
-                passwordEncoder.encode("resepsiyon123"), "05550000002", Role.RECEPTIONIST));
+                passwordEncoder.encode(receptionPassword), "05550000002", Role.RECEPTIONIST));
         User guest = userRepository.save(new User("Mehmet Demir", "misafir@hotel.com",
-                passwordEncoder.encode("misafir123"), "05550000003", Role.GUEST));
+                passwordEncoder.encode(guestPassword), "05550000003", Role.GUEST));
         User guest2 = userRepository.save(new User("Ayşe Yılmaz", "ayse@hotel.com",
-                passwordEncoder.encode("misafir123"), "05550000004", Role.GUEST));
+                passwordEncoder.encode(guestPassword), "05550000004", Role.GUEST));
 
         // ---- Oda tipleri (detaylı içerik ve galeri: resources/seed/room-types.json) ----
         List<RoomType> types = loadRoomTypes();
