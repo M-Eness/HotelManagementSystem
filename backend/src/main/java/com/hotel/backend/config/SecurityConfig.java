@@ -16,6 +16,7 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.csrf.CsrfException;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
@@ -100,14 +101,25 @@ public class SecurityConfig {
                 // kalır. CSRF'siz bir giriş isteği reddedildiğinde forward edilen istekte giriş filtresi
                 // tekrar çalışıp kullanıcıyı içeri alıyordu (CSRF korumasını devre dışı bırakan bir açık).
                 // Redirect ile tarayıcı yeni bir GET isteği atar; kimlik bilgileri taşınmaz.
-                .exceptionHandling(ex -> ex.accessDeniedHandler((request, response, denied) -> {
-                    // CSRF hatası (ör. form çok uzun süre açık kaldı, token geçersiz) ile yetki hatasını ayır
-                    String reason = (denied instanceof CsrfException) ? "expired" : "denied";
-                    response.sendRedirect(request.getContextPath() + "/login?" + reason);
-                }));
+                .exceptionHandling(ex -> ex
+                        // Girişsiz kullanıcıyı login'e yönlendirirken GÖRELİ adres kullan ("Location: /login").
+                        // Varsayılan davranış tam adres üretir (http://sunucu-adresi/login); HTTPS sağlayan bir
+                        // proxy'nin (CloudFront) arkasında bu, kullanıcıyı proxy'den çıkarıp arka sunucuya atardı.
+                        .authenticationEntryPoint(relativeLoginEntryPoint())
+                        .accessDeniedHandler((request, response, denied) -> {
+                            // CSRF hatası (ör. form çok uzun süre açık kaldı, token geçersiz) ile yetki hatasını ayır
+                            String reason = (denied instanceof CsrfException) ? "expired" : "denied";
+                            response.sendRedirect(request.getContextPath() + "/login?" + reason);
+                        }));
         // Bu zincirde CSRF koruması AÇIK kalır: session cookie ile çalıştığı için gereklidir.
         // Thymeleaf, th:action kullanılan formlara gizli _csrf alanını otomatik ekler.
         return http.build();
+    }
+
+    private static LoginUrlAuthenticationEntryPoint relativeLoginEntryPoint() {
+        LoginUrlAuthenticationEntryPoint entryPoint = new LoginUrlAuthenticationEntryPoint("/login");
+        entryPoint.setFavorRelativeUris(true);
+        return entryPoint;
     }
 
     /**
