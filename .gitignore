@@ -91,3 +91,6 @@ Desktop.ini
 # Linux
 *~
 *.md
+# README dosyaları hariç (proje dokümantasyonu repoda olmalı)
+!README.md
+!**/README.md
